@@ -1,0 +1,124 @@
+local P=game:GetService("Players");local W=game:GetService("Workspace")
+local R=game:GetService("RunService");local C=game:GetService("CoreGui")
+local U=game:GetService("UserInputService");local T=game:GetService("TweenService")
+local Cam=W.CurrentCamera;local LP=P.LocalPlayer
+if C:FindFirstChild("POS_Side") then C.POS_Side:Destroy() end
+local ESP,Clip,Jump,Lock,Coins,Cache=false,false,false,false,false,{}
+local KEY_CORRETA = "BETA V1" -- Chave definida por você
+
+local Gui=Instance.new("ScreenGui",C);Gui.Name="POS_Side";Gui.ResetOnSpawn=false
+local Icon=Instance.new("TextButton",Gui);Icon.Size=UDim2.new(0,50,0,50)
+Icon.Position=UDim2.new(0.05,0,0.35,0);Icon.BackgroundColor3=Color3.fromRGB(20,20,25)
+Icon.Text="D";Icon.TextSize=26;Icon.TextColor3=Color3.fromRGB(0,255,150)
+Icon.Font=Enum.Font.GothamBold;local IS=Instance.new("UIStroke",Icon)
+IS.Color=Color3.fromRGB(0,255,150);IS.Thickness=2;Icon.Visible=false
+
+local drag,start,pos;Icon.InputBegan:Connect(function(input)
+    local t=input.UserInputType
+    if t==Enum.UserInputType.Touch or t==Enum.UserInputType.MouseButton1 then
+        drag=true;start=input.Position;pos=Icon.Position
+        input.Changed:Connect(function() if input.UserInputState==Enum.UserInputState.End then drag=false end end)
+    end
+end)
+Icon.InputChanged:Connect(function(input)
+    local t=input.UserInputType
+    if drag and (t==Enum.UserInputType.Touch or t==Enum.UserInputType.MouseMovement) then
+        local delta=input.Position-start
+        Icon.Position=UDim2.new(pos.X.Scale,pos.X.Offset+delta.X,pos.Y.Scale,pos.Y.Offset+delta.Y)
+    end
+end)
+
+-- PAINEL PRINCIPAL EXTREMAMENTE LARGO NO EIXO X
+local Main=Instance.new("Frame",Gui);Main.Size=UDim2.new(0,420,0,220)
+Main.Position=UDim2.new(0.3,0,0.3,0);Main.BackgroundColor3=Color3.fromRGB(12,12,16);Main.Visible=false
+Instance.new("UICorner",Main).CornerRadius=UDim.new(0,10);local MS=Instance.new("UIStroke",Main)
+MS.Color=Color3.fromRGB(35,35,45);MS.Thickness=1.5
+Icon.MouseButton1Click:Connect(function() Main.Visible=not Main.Visible end)
+
+-- TELA DO SISTEMA DE KEY (SÓ SOME QUANDO DIGITA O CORET0)
+local KeyFrame=Instance.new("Frame",Gui);KeyFrame.Size=UDim2.new(0,320,0,160)
+KeyFrame.Position=UDim2.new(0.35,0,0.35,0);KeyFrame.BackgroundColor3=Color3.fromRGB(15,15,20)
+Instance.new("UICorner",KeyFrame).CornerRadius=UDim.new(0,10)
+local KS=Instance.new("UIStroke",KeyFrame);KS.Color=Color3.fromRGB(0,255,150);KS.Thickness=1.5
+
+local KeyTitle=Instance.new("TextLabel",KeyFrame);KeyTitle.Size=UDim2.new(1,0,0,35)
+KeyTitle.BackgroundTransparency=1;KeyTitle.Text="SISTEMA DE KEY REQUIRED";KeyTitle.TextColor3=Color3.fromRGB(255,255,255)
+KeyTitle.TextSize=12;KeyTitle.Font=Enum.Font.GothamBold
+
+local KeyInput=Instance.new("TextBox",KeyFrame);KeyInput.Size=UDim2.new(0.8,0,0,32)
+KeyInput.Position=UDim2.new(0.1,0,0.3,0);KeyInput.BackgroundColor3=Color3.fromRGB(25,25,30)
+KeyInput.Text="";KeyInput.PlaceholderText="Digite a Key aqui...";KeyInput.TextColor3=Color3.fromRGB(255,255,255)
+KeyInput.TextSize=12;KeyInput.Font=Enum.Font.GothamSemibold
+Instance.new("UICorner",KeyInput).CornerRadius=UDim.new(0,6)
+
+local KeyBtn=Instance.new("TextButton",KeyFrame);KeyBtn.Size=UDim2.new(0.8,0,0,32)
+KeyBtn.Position=UDim2.new(0.1,0,0.65,0);KeyBtn.BackgroundColor3=Color3.fromRGB(0,170,85)
+KeyBtn.Text="VERIFICAR KEY";KeyBtn.TextColor3=Color3.fromRGB(255,255,255);KeyBtn.TextSize=12
+KeyBtn.Font=Enum.Font.GothamBold;Instance.new("UICorner",KeyBtn).CornerRadius=UDim.new(0,6)
+
+KeyBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == KEY_CORRETA then
+        KeyFrame:Destroy() -- Destrói a tela de login
+        Icon.Visible = true -- Libera o botão flutuante
+        Main.Visible = true -- Abre o painel automaticamente
+        print("Key correta! Acesso liberado.")
+    else
+        KeyInput.Text = ""
+        KeyInput.PlaceholderText = "KEY INCORRETA! Tente de novo..."
+    end
+end)
+
+local Side=Instance.new("Frame",Main);Side.Size=UDim2.new(0,55,1,0)
+Side.BackgroundColor3=Color3.fromRGB(24,12,36);Instance.new("UICorner",Side).CornerRadius=UDim.new(0,10)
+local Hide=Instance.new("Frame",Side);Hide.Size=UDim2.new(0,10,1,0);Hide.Position=UDim2.new(1,-10,0,0)
+Hide.BackgroundColor3=Color3.fromRGB(24,12,36);Hide.BorderSizePixel=0
+local FSeek=Instance.new("Frame",Main);FSeek.Size=UDim2.new(1,-75,1,-20);FSeek.Position=UDim2.new(0,65,0,10);FSeek.BackgroundTransparency=1
+local FPaint=Instance.new("Frame",Main);FPaint.Size=UDim2.new(1,-75,1,-20);FPaint.Position=UDim2.new(0,65,0,10);FPaint.BackgroundTransparency=1;FPaint.Visible=false
+local L1=Instance.new("UIListLayout",FSeek);L1.Padding=UDim.new(0,8);L1.HorizontalAlignment=Enum.HorizontalAlignment.Center
+local L2=Instance.new("UIListLayout",FPaint);L2.Padding=UDim.new(0,8);L2.HorizontalAlignment=Enum.HorizontalAlignment.Center
+local TSeek=Instance.new("TextButton",Side);TSeek.Size=UDim2.new(0,36,0,36);TSeek.Position=UDim2.new(0.5,-18,0,20)
+TSeek.BackgroundColor3=Color3.fromRGB(45,20,65);TSeek.Text="🔍";TSeek.TextSize=16;TSeek.TextColor3=Color3.fromRGB(255,255,255)
+Instance.new("UICorner",TSeek).CornerRadius=UDim.new(1,0)
+local TPaint=Instance.new("TextButton",Side);TPaint.Size=UDim2.new(0,36,0,36);TPaint.Position=UDim2.new(0.5,-18,0,70)
+TPaint.BackgroundColor3=Color3.fromRGB(30,20,45);TPaint.Text="🎨";TPaint.TextSize=16;TPaint.TextColor3=Color3.fromRGB(200,200,200)
+Instance.new("UICorner",TPaint).CornerRadius=UDim.new(1,0)
+TSeek.MouseButton1Click:Connect(function() FSeek.Visible=true;FPaint.Visible=false;TSeek.BackgroundColor3=Color3.fromRGB(45,20,65);TPaint.BackgroundColor3=Color3.fromRGB(30,20,45) end)
+TPaint.MouseButton1Click:Connect(function() FSeek.Visible=false;FPaint.Visible=true;TSeek.BackgroundColor3=Color3.fromRGB(30,20,45);TPaint.BackgroundColor3=Color3.fromRGB(45,20,65) end)
+
+local function criarBtn(txt,pai,callback)
+    local row=Instance.new("Frame",pai);row.Size=UDim2.new(1,0,0,32);row.BackgroundTransparency=1
+    local lbl=Instance.new("TextLabel",row);lbl.Size=UDim2.new(0.6,0,1,0);lbl.BackgroundTransparency=1
+    lbl.Text=txt;lbl.TextColor3=Color3.fromRGB(200,200,210);lbl.TextSize=12;lbl.Font=Enum.Font.GothamSemibold;lbl.TextXAlignment=Enum.TextXAlignment.Left
+    local switch=Instance.new("TextButton",row);switch.Size=UDim2.new(0,42,0,20);switch.Position=UDim2.new(1,-42,0.5,-10)
+    switch.BackgroundColor3=Color3.fromRGB(35,35,45);switch.Text="";Instance.new("UICorner",switch).CornerRadius=UDim.new(1,0)
+    local sS=Instance.new("UIStroke",switch);sS.Color=Color3.fromRGB(50,50,60);sS.Thickness=1
+    local dot=Instance.new("Frame",switch);dot.Size=UDim2.new(0,14,0,14);dot.Position=UDim2.new(0,3,0.5,-7)
+    dot.BackgroundColor3=Color3.fromRGB(180,180,190);Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
+    local estado=false
+    switch.MouseButton1Click:Connect(function()
+        estado=not estado
+        local pOn=UDim2.new(1,-17,0.5,-7);local pOff=UDim2.new(0,3,0.5,-7)
+        local cOn=Color3.fromRGB(10,50,30);local cOff=Color3.fromRGB(35,35,45)
+        local dOn=Color3.fromRGB(0,255,150);local dOff=Color3.fromRGB(180,180,190)
+        T:Create(dot,TweenInfo.new(0.2),{Position=estado and pOn or pOff,BackgroundColor3=estado and dOn or dOff}):Play()
+        T:Create(switch,TweenInfo.new(0.2),{BackgroundColor3=estado and cOn or cOff}):Play()
+        T:Create(sS,TweenInfo.new(0.2),{Color=estado and dOn or Color3.fromRGB(50,50,60)}):Play()
+        callback(estado)
+    end)
+end
+
+criarBtn("ESP Times",FSeek,function(val) ESP=val;if not val then for _,d in pairs(Cache) do d.Box:Remove();d.Outline:Remove() end;Cache={} end end)
+criarBtn("Lock-On Foco",FSeek,function(val) Lock=val end)
+criarBtn("NoClip Paredes",FPaint,function(val) Clip=val end)
+criarBtn("Pulo Infinito",FPaint,function(val) Jump=val end)
+criarBtn("Auto Coins",FPaint,function(val) Coins=val end)
+
+R.Stepped:Connect(function() if Clip and LP.Character then for _,p in ipairs(LP.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide=false end end end end)
+U.JumpRequest:Connect(function() local c=LP.Character;if Jump and c and c:FindFirstChildOfClass("Humanoid") then c:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping") end end)
+local function ehSeeker(j) if not j then return false end;if j.Team then local n=string.lower(j.Team.Name);if string.find(n,"seek") or string.find(n,"peg") or string.find(n,"hunter") then return true end end;if j:GetAttribute("Seeker") or j:GetAttribute("IsSeeker") then return true end;return false end
+local function pegarPerto() local menor=math.huge;local alvo=nil;local c=LP.Character;if not c or not c:FindFirstChild("HumanoidRootPart") then return nil end;local myPos=c.HumanoidRootPart.Position;for _,j in ipairs(P:GetPlayers()) do if j~=LP and j.Character and j.Character:FindFirstChild("HumanoidRootPart") then if not ehSeeker(j) then local p=j.Character.HumanoidRootPart.Position;local dist=(myPos-p).Magnitude;if dist<menor then menor=dist;alvo=j.Character.HumanoidRootPart end end end end;return alvo end
+R.RenderStepped:Connect(function() if not Lock then return end;local alvo=pegarPerto();if alvo then local cPos=Cam.CFrame.Position;local rot=CFrame.lookAt(cPos,alvo.Position);Cam.CFrame=Cam.CFrame:Lerp(rot,0.15) end end)
+task.spawn(function() while true do task.wait(0.3);if Coins and LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then local myHrp=LP.Character.HumanoidRootPart;for _,obj in ipairs(W:GetDescendants()) do if obj:IsA("BasePart") and (obj.Name=="Coin" or obj.Name=="Token" or string.find(string.lower(obj.Name),"coin")) then pcall(function() obj.CFrame=myHrp.CFrame end) end end end end end)
+local function checkCor(j) if ehSeeker(j) then return Color3.fromRGB(255,40,40) end;return Color3.fromRGB(0,255,120) end
+
+R.RenderStepped:Connect(function() if not ESP then return end;for _,j in ipairs(P:GetPlayers()) do if j~=LP and j.Character and j.Character:FindFirstChild("HumanoidRootPart") then local hrp=j.Character.HumanoidRootPart;local vPos,vis=Cam:WorldToViewportPoint(hrp.Position);local id=j.Name;if vis then if not Cache[id] then Cache[id]={Outline=Drawing.new("Square"),Box=Drawing.new("Square")} end;local e=Cache[id];local dist=(Cam.CFrame.Position-hrp.Position).Magnitude;local tX=math.clamp(1000/dist,12,140);local tY=math.clamp(1500/dist,18,190);local pC=Vector2.new(vPos.X-(tX/2),vPos.Y-(tY/2));local tC=Vector2.new(tX,tY);e.Outline.Visible=true;e.Outline.Size=tC;e.Outline.Position=pC;e.Outline.Color=Color3.fromRGB(0,0,0);e.Outline.Thickness=4.5;e.Outline.Filled=false;e.Box.Visible=true;e.Box.Size=tC;e.Box.Position=pC;e.Box.Color=checkCor(j);e.Box.Thickness=2;e.Box.Filled=false else if Cache[id] then Cache[id].Box.Visible=false;Cache[id].Outline.Visible=false end end else if Cache[j.Name] then Cache[j.Name].Box.Visible=false;Cache[j.Name].Outline.Visible=false end end end end)P.PlayerRemoving:Connect(function(j) if Cache[j.Name] then Cache[j.Name].Box:Remove();Cache[j.Name].Outline:Remove();Cache[j.Name]=nil end end)print("Painel Super-X com Sistema de Key Ativo!")
